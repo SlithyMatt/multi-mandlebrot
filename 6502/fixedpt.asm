@@ -17,6 +17,13 @@ FP_C = $26
 FP_R = $28
 .endif
 
+.ifdef __NEO6502__
+FP_A = $02 ; $00-$01 hold NeoBASIC's start address
+FP_B = $04
+FP_C = $06
+FP_R = $08
+.endif
+
 .ifdef __NES__
 FP_A = $00
 FP_B = $02
