@@ -62,6 +62,7 @@ dkms.conf
 *.Boot
 *.ssd
 *.bin
+*.R88
 .~*
 .DS_Store
 
