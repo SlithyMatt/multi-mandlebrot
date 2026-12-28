@@ -1,11 +1,17 @@
 ; Baseline Mandelbrot plot for the Neo6502: 32x22 character cells,
 ; 15 iterations, 8.8 fixed point, using the shared 6502 code.
 ; Each cell is a space with the iteration count as its background colour.
+; Define MAND_N6API to do the maths in floating point with the kernel Math
+; API (mandelbrot_n6api.asm) instead.
 
    jmp start
 
-.include "../6502/mandelbrot.asm"
 .include "n6apimacros.inc"
+.ifdef MAND_N6API
+.include "mandelbrot_n6api.asm"
+.else
+.include "../6502/mandelbrot.asm"
+.endif
 
 CR          = $0D
 SPACE       = $20

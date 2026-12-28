@@ -11,7 +11,7 @@ MATH_API_REG_1_TYPE = 0
 MATH_API_REG_2_TYPE = 1
 
 MATH_API_INT_TYPE    = $00 ; integer type
-MATH_API_FLOAT_TYPE  = $01 ; floating-point type
+MATH_API_FLOAT_TYPE  = $40 ; floating-point type (bit 6 of the type byte)
 
 ; Should generally be called once at the the start of the program
 .macro MATH_API_SETUP_ZP base_ptr, stride
@@ -373,7 +373,7 @@ MATH_API_FLOAT_TYPE  = $01 ; floating-point type
 .endmacro
 
 .macro N6_DIV
-    API_CALL API_GROUP_MATH, API_FN_DIV
+    API_CALL API_GROUP_MATH, API_FN_DIV_DEC
     ; result in REG1
 .endmacro
 
@@ -393,7 +393,7 @@ MATH_API_FLOAT_TYPE  = $01 ; floating-point type
 .endmacro
 
 .macro N6_CMP
-    API_CALL API_GROUP_MATH, API_FN_CMP
+    API_CALL API_GROUP_MATH, API_FN_COMP
     lda API_PARAMETERS+0
     cmp #0
     ; N, Z, C set accordingly
