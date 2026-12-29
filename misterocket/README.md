@@ -2,7 +2,7 @@
 
 [MiSTeRocket](https://github.com/SlithyMatt/misterocket) is a MiSTer FPGA core
 built around the [ROCKET88](https://github.com/SlithyMatt/rocket88) 8-bit CPU,
-running at about 12 MHz. Both versions here draw the 32x22 plot with up to 15
+running at about 12 MHz. All three versions here draw the 32x22 plot with up to 15
 iterations. Each cell is a solid square colored by its iteration count, running
 from blue through green and yellow to red, with the set itself in black. The
 time taken is printed below the plot.
@@ -11,6 +11,7 @@ time taken is printed below the plot.
 |---|---|---|---|
 | C | `mandelbrot.c` | `mandc.R88` | 7.6 seconds |
 | Assembly | `mandelbrot.asm` | `mandasm.R88` | 2.61 seconds |
+| MicroPython | `mandelbrot.py` | runs in `micropython.R88` | 126.67 seconds |
 
 The times are from the `mremu` emulator, measured with the hardware frame counter
 (about 60 Hz), so they are accurate to within about 1/60 of a second.
@@ -30,6 +31,8 @@ The times are from the `mremu` emulator, measured with the hardware frame counte
 ./build.sh
 ```
 
+`mandelbrot.py` needs no build.
+
 ## Running
 
 Copy the `.R88` files to `games/MiSTeRocket` on the MiSTer and load them from
@@ -46,6 +49,25 @@ math, which is about three times faster than `double` with the toolchain's
 software floating point. It times itself with the hardware frame counter, since
 the C library has no clock on this board. To print the time, it is built with
 picolibc's float `printf` support (`-DPICOLIBC_FLOAT_PRINTF_SCANF`).
+
+## MicroPython Version
+
+`mandelbrot.py` runs in the
+[MicroPython port for MiSTeRocket](https://github.com/SlithyMatt/micropython/tree/misterocket-port/ports/misterocket).
+Copy it to the data disk, such as `python.DAT` from that port's releases, and run it
+at the prompt:
+
+```
+>>> execfile("mandelbrot.py")
+```
+
+It does the same `float` math as the C version and draws an identical plot. It
+draws each cell with `misterocket.text()`, since the console can't change the text
+color. Those 704 calls take only about 2.5 of the 126.67 seconds; nearly all the time
+goes on the floating-point math in the interpreter.
+
+`time.ticks_ms()` wraps every 8.192 seconds in this port, so the program adds up the
+time four times a row rather than subtracting a start time from an end time.
 
 ## Assembly Version
 
