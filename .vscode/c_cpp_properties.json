@@ -4,7 +4,8 @@
             "name": "Mac",
             "includePath": [
                 "${workspaceFolder}/**",
-                "${workspaceFolder}/../r88-backends/sdk-glue/include"
+                "${workspaceFolder}/../r88-backends/sdk-glue/include",
+                "${workspaceFolder}/../cc65/include/**"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/clang",
