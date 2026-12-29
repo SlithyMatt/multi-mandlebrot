@@ -8,7 +8,7 @@ from blue through green and yellow to red, with the set itself in black. The
 time taken is printed below the plot.
 
 | Version | Source | Program | Time |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | C | `mandelbrot.c` | `mandc.R88` | 7.6 seconds |
 | Assembly | `mandelbrot.asm` | `mandasm.R88` | 2.61 seconds |
 | MicroPython | `mandelbrot.py` | runs in `micropython.R88` | 126.67 seconds |

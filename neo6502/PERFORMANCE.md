@@ -10,7 +10,7 @@ Times are from the Neo6502 emulator in `neo6502-firmware`, measured on
 0.01 s apart.
 
 | Program | Language | Arithmetic | Time (s) | vs. asm fixed | vs. BASIC print |
-|---|---|---|---:|---:|---:|
+| --- | --- | --- | ---: | ---: | ---: |
 | `manf.neo` | assembly | 32-bit float, kernel Math API | **1.31** | 0.62x | 6.5x faster |
 | `man.neo` | assembly | 8.8 fixed point, 6502 code | 2.11 | 1.00x | 4.0x faster |
 | `manc.neo` | C (cc65 -O) | 8.8 fixed point, 6502 code | 5.47 | 2.6x | 1.5x faster |

@@ -8,7 +8,7 @@ iterations. The ROCKET88 CPU runs at about 12 MHz.
 Times are from the `mremu` emulator, measured on 2026-12-28.
 
 | Version | Arithmetic | Time (s) | vs. assembly | vs. C |
-|---|---|---:|---:|---:|
+| --- | --- | ---: | ---: | ---: |
 | Assembly (`mandasm.R88`) | 8.8 fixed point | **2.61** | 1.0x | 2.9x faster |
 | C (`mandc.R88`, GCC -O2) | `float`, software floating point | 7.60 | 2.9x | 1.0x |
 | MicroPython (`mandelbrot.py`) | `float`, single precision | 126.67 | 48.5x | 16.7x slower |
