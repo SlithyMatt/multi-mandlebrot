@@ -2,14 +2,15 @@
 
 [MiSTeRocket](https://github.com/SlithyMatt/misterocket) is a MiSTer FPGA core
 built around the [ROCKET88](https://github.com/SlithyMatt/rocket88) 8-bit CPU,
-running at about 12 MHz. All three versions here draw the 32x22 plot with up to 15
+running at about 12 MHz. All the versions here draw the 32x22 plot with up to 15
 iterations. Each cell is a solid square colored by its iteration count, running
 from blue through green and yellow to red, with the set itself in black. The
 time taken is printed below the plot.
 
 | Version | Source | Program | Time |
 | --- | --- | --- | --- |
-| C | `mandelbrot.c` | `mandc.R88` | 7.6 seconds |
+| C (GCC) | `mandelbrot.c` | `mandc.R88` | 7.6 seconds |
+| C (Clang) | `mandelbrot.c` | `mandclang.R88` | 9.38 seconds |
 | Assembly | `mandelbrot.asm` | `mandasm.R88` | 2.61 seconds |
 | MicroPython | `mandelbrot.py` | runs in `micropython.R88` | 126.67 seconds |
 
@@ -18,12 +19,15 @@ The times are from the `mremu` emulator, measured with the hardware frame counte
 
 ## Building
 
-`build.sh` builds both programs and the MicroPython data disk. It needs:
+`build.sh` builds the three programs and the MicroPython data disk. It needs:
 
 * the r88 GCC toolchain (`r88-elf-gcc`), from an
   [r88-backends release](https://github.com/SlithyMatt/r88-backends/releases) or
   built locally. Set `R88_TOOLCHAIN` to its directory (default
   `~/workspace/r88-build/install`).
+* the r88 Clang (`clang` built with the R88 target), from an `r88-clang`
+  release or built locally. Set `R88_CLANG` to it (default
+  `~/workspace/r88-build/llvm/bin/clang`).
 * a checkout of the MiSTeRocket repository, for `r88asm` and the SDK. Set
   `MISTEROCKET` to its directory (default `~/workspace/misterocket`).
 * `mpy-cross` from the `misterocket-port` branch of the
@@ -56,6 +60,10 @@ math, which is about three times faster than `double` with the toolchain's
 software floating point. It times itself with the hardware frame counter, since
 the C library has no clock on this board. To print the time, it is built with
 picolibc's float `printf` support (`-DPICOLIBC_FLOAT_PRINTF_SCANF`).
+
+`build.sh` compiles it twice, with GCC (`mandc.R88`) and with Clang
+(`mandclang.R88`), both at `-O2`. The two draw identical plots, but the Clang
+build takes about 23% longer. See `PERFORMANCE.md` for why.
 
 ## MicroPython Version
 
