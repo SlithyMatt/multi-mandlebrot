@@ -18,7 +18,7 @@ The times are from the `mremu` emulator, measured with the hardware frame counte
 
 ## Building
 
-`build.sh` builds both programs. It needs:
+`build.sh` builds both programs and the MicroPython data disk. It needs:
 
 * the r88 GCC toolchain (`r88-elf-gcc`), from an
   [r88-backends release](https://github.com/SlithyMatt/r88-backends/releases) or
@@ -26,12 +26,19 @@ The times are from the `mremu` emulator, measured with the hardware frame counte
   `~/workspace/r88-build/install`).
 * a checkout of the MiSTeRocket repository, for `r88asm` and the SDK. Set
   `MISTEROCKET` to its directory (default `~/workspace/misterocket`).
+* `mpy-cross` from the `misterocket-port` branch of the
+  [MicroPython fork](https://github.com/SlithyMatt/micropython/tree/misterocket-port).
+  Set `MICROPYTHON` to its directory (default `~/workspace/micropython`) and build it
+  with `make -C mpy-cross` there.
+* Python 3, to make the disk image.
 
 ```
 ./build.sh
 ```
 
-`mandelbrot.py` needs no build.
+`mandelbrot.DAT` is the data disk: a FAT12 image holding `mandelbrot.py` and
+`lib/mandelbrot.mpy`, the same program compiled to bytecode. `make_disk.py` makes it
+just big enough for the two files, about 6 KB, so it has no free space.
 
 ## Running
 
@@ -54,12 +61,23 @@ picolibc's float `printf` support (`-DPICOLIBC_FLOAT_PRINTF_SCANF`).
 
 `mandelbrot.py` runs in the
 [MicroPython port for MiSTeRocket](https://github.com/SlithyMatt/micropython/tree/misterocket-port/ports/misterocket).
-Copy it to the data disk, such as `python.DAT` from that port's releases, and run it
-at the prompt:
+Copy `mandelbrot.DAT` to `games/MiSTeRocket`, choose it with **Mount Data** in the OSD,
+and load `micropython.R88`. To run the source, at the prompt:
 
 ```
->>> execfile("mandelbrot.py")
+>>> import mandelbrot
 ```
+
+To run the compiled `.mpy` instead, start from `/lib` (press Ctrl-D first if you've
+already imported the source):
+
+```
+>>> import os
+>>> os.chdir("/lib")
+>>> import mandelbrot
+```
+
+It's kept in `lib` because `import` takes a `.py` over a `.mpy` in the same folder.
 
 It does the same `float` math as the C version and draws an identical plot. It
 draws each cell with `misterocket.text()`, since the console can't change the text

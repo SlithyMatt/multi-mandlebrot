@@ -63,6 +63,8 @@ dkms.conf
 *.ssd
 *.bin
 *.R88
+*.mpy
+*.DAT
 .~*
 .DS_Store
 
