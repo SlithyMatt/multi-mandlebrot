@@ -6,10 +6,13 @@
  * of a 32-bit IEEE-754 float in an n6float (uint32_t), and all the
  * arithmetic is done by the Neo6502 firmware through the n6f_ functions.
  *
+ * The time taken is printed below the plot.
+ *
  * Build: cl65 -t neo6502 -O -o mancf.neo neo6502-mandelbrot_float.c
  */
 
 #include <conio.h>
+#include <time.h>
 #include <stdint.h>
 #include <neo6502.h>
 
@@ -161,7 +164,9 @@ static unsigned char mand_get(unsigned char px, unsigned char py)
 int main(void)
 {
     unsigned char px, py;
+    clock_t start, ticks;
 
+    start = clock();
     clrscr();
     textcolor(COLOR_WHITE);
     for (py = 0; py < MAND_HEIGHT; ++py) {
@@ -171,7 +176,11 @@ int main(void)
             cputc(' ');
         }
     }
+    ticks = clock() - start;
     bgcolor(COLOR_BLACK);
+    gotoxy(0, MAND_HEIGHT);
+    cprintf("Time = %lu.%02u seconds", ticks / CLOCKS_PER_SEC,
+            (unsigned)(ticks % CLOCKS_PER_SEC));
 
     /* Wait for a key, since returning to BASIC clears the screen */
     cgetc();

@@ -4,10 +4,13 @@
  * (and the shared 6502 fixed point code) cell for cell. Each cell is a space
  * with the iteration count as its background colour.
  *
+ * The time taken is printed below the plot.
+ *
  * Build: cl65 -t neo6502 -O -o manc.neo neo6502-mandelbrot.c
  */
 
 #include <conio.h>
+#include <time.h>
 
 #define MAND_XMIN   0xFD80  /* -2.5 */
 #define MAND_XMAX   0x0380  /*  3.5 */
@@ -74,7 +77,9 @@ static unsigned char mand_get(unsigned char px, unsigned char py)
 int main(void)
 {
     unsigned char px, py;
+    clock_t start, ticks;
 
+    start = clock();
     clrscr();
     textcolor(COLOR_WHITE);
     for (py = 0; py < MAND_HEIGHT; ++py) {
@@ -84,7 +89,11 @@ int main(void)
             cputc(' ');
         }
     }
+    ticks = clock() - start;
     bgcolor(COLOR_BLACK);
+    gotoxy(0, MAND_HEIGHT);
+    cprintf("Time = %lu.%02u seconds", ticks / CLOCKS_PER_SEC,
+            (unsigned)(ticks % CLOCKS_PER_SEC));
 
     /* Wait for a key, since returning to BASIC clears the screen */
     cgetc();

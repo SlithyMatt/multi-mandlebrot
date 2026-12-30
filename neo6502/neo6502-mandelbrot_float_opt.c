@@ -12,10 +12,13 @@
  * them byte by byte between the globals and the Math API registers, at
  * fixed addresses. A result stays in REG1 for the next operation.
  *
+ * The time taken is printed below the plot.
+ *
  * Build: cl65 -t neo6502 -O -o mancfo.neo neo6502-mandelbrot_float_opt.c
  */
 
 #include <conio.h>
+#include <time.h>
 #include <stdint.h>
 #include <neo6502.h>
 
@@ -189,6 +192,9 @@ static unsigned char mand_get(void)
 
 int main(void)
 {
+    clock_t start, ticks;
+
+    start = clock();
     clrscr();
     textcolor(COLOR_WHITE);
     for (py = 0; py < MAND_HEIGHT; ++py) {
@@ -198,7 +204,11 @@ int main(void)
             cputc(' ');
         }
     }
+    ticks = clock() - start;
     bgcolor(COLOR_BLACK);
+    gotoxy(0, MAND_HEIGHT);
+    cprintf("Time = %lu.%02u seconds", ticks / CLOCKS_PER_SEC,
+            (unsigned)(ticks % CLOCKS_PER_SEC));
 
     /* Wait for a key, since returning to BASIC clears the screen */
     cgetc();
