@@ -2,12 +2,15 @@
 ; 15 iterations, 8.8 fixed point, using the shared 6502 code.
 ; Each cell is a space with the iteration count as its background colour.
 ; Define MAND_N6API to do the maths in floating point with the kernel Math
-; API (mandelbrot_n6api.asm) instead.
+; API (mandelbrot_n6api.asm) instead, or MAND_N6API_OPT for the optimized
+; version of that (mandelbrot_n6api_opt.asm).
 
    jmp start
 
 .include "n6apimacros.inc"
-.ifdef MAND_N6API
+.ifdef MAND_N6API_OPT
+.include "mandelbrot_n6api_opt.asm"
+.elseif .defined(MAND_N6API)
 .include "mandelbrot_n6api.asm"
 .else
 .include "../6502/mandelbrot.asm"
