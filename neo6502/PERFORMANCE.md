@@ -8,22 +8,23 @@ the six built by `build.sh` and the two BASIC programs.
 **Hardware** times are from a real Neo6502. The ratio columns come from them.
 
 **Emulator** times are kept for reference. They are from the Neo6502 emulator
-in `neo6502-firmware`. The six assembly and C programs were measured on
-2026-12-29 from the time each prints, in one run each. The BASIC programs were
-measured on 2026-12-28, in two runs each, never more than 0.01 s apart.
-The hardware is slower than the emulator for every program (see
-[below](#how-far-to-trust-the-emulator)).
+in `neo6502-firmware`, measured on 2026-12-31 with its 65C02 cycle counts,
+clock rate and frame pacing corrected (branch `fix-branch-cycle-counts`).
+Emulators without those fixes give shorter times. Each is the median of three
+runs, never more than 0.02 s apart. Programs that do most of their work in
+6502 code match the hardware closely, and those that lean on the Math API run
+faster than on hardware (see [below](#how-far-to-trust-the-emulator)).
 
 | Program | Language | Arithmetic | Hardware (s) | Emulator (s) | vs. asm fixed | vs. BASIC print |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| `manfo.neo` | assembly, optimized | 32-bit float, kernel Math API | **0.53** | **0.42** | 0.17x | 17.5x faster |
-| `mancfo.neo` | C (cc65 -O), optimized | 32-bit float, kernel Math API | 0.96 | 0.79 | 0.32x | 9.7x faster |
-| `manf.neo` | assembly | 32-bit float, kernel Math API | 1.53 | 1.31 | 0.50x | 6.1x faster |
-| `man.neo` | assembly | 8.8 fixed point, 6502 code | 3.03 | 2.12 | 1.00x | 3.1x faster |
-| `manc.neo` | C (cc65 -O) | 8.8 fixed point, 6502 code | 7.38 | 5.47 | 2.4x | 1.3x faster |
-| `m2print.bsc` | NeoBASIC | 32-bit float, kernel Math API | 9.28 | 8.46 | 3.1x | 1.00x |
-| `m2bitmap.bsc` | NeoBASIC | 32-bit float, kernel Math API | 9.54 | 8.70 | 3.1x | 1.03x |
-| `mancf.neo` | C (cc65 -O) | 32-bit float, kernel Math API | 22.51 | 21.23 | 7.4x | 2.4x slower |
+| `manfo.neo` | assembly, optimized | 32-bit float, kernel Math API | **0.53** | **0.48** | 0.17x | 17.5x faster |
+| `mancfo.neo` | C (cc65 -O), optimized | 32-bit float, kernel Math API | 0.96 | 0.87 | 0.32x | 9.7x faster |
+| `manf.neo` | assembly | 32-bit float, kernel Math API | 1.53 | 1.44 | 0.50x | 6.1x faster |
+| `man.neo` | assembly | 8.8 fixed point, 6502 code | 3.03 | 3.05 | 1.00x | 3.1x faster |
+| `manc.neo` | C (cc65 -O) | 8.8 fixed point, 6502 code | 7.38 | 7.40 | 2.4x | 1.3x faster |
+| `m2print.bsc` | NeoBASIC | 32-bit float, kernel Math API | 9.28 | 9.16 | 3.1x | 1.00x |
+| `m2bitmap.bsc` | NeoBASIC | 32-bit float, kernel Math API | 9.54 | 9.40 | 3.1x | 1.03x |
+| `mancf.neo` | C (cc65 -O) | 32-bit float, kernel Math API | 22.51 | 22.41 | 7.4x | 2.4x slower |
 
 Each time runs from just before the screen is cleared until the last cell has
 been drawn. It does not include loading the program or waiting for the
@@ -38,10 +39,12 @@ keypress at the end.
   - In assembly, the timing copy reads the timer directly.
 - The assembly and C programs time themselves and print the result below the
   plot, so it can be read on hardware too.
-- For the BASIC programs' emulator times, the timing code was added to
-  temporary copies. Each copy sent its elapsed ticks to the firmware debug
-  channel (group 1, function 10) when it finished. The emulator writes that
-  channel to stderr.
+- For the emulator times, a temporary copy of the emulator logged every read
+  of that timer, so the programs were run unmodified. The time is the
+  difference between a program's two reads.
+- Each emulator run had a delay of about half a second before the program
+  started. The emulator doesn't pace its first frame, so a program started
+  with the emulator itself reads about 0.04 s short.
 - The BASIC programs were tokenised with `makebasic.zip` and run with
   `neo program.dat@page exec`.
 
@@ -89,35 +92,28 @@ drawing rectangles (`m2bitmap`).
 
 ## How far to trust the emulator
 
-The emulator is set to run the 6502 at about 6.25 MHz, and it handles each
-API call on the host computer straight away, without charging the 6502 any
-time for it. On hardware, every program is slower:
+The emulator runs the 6502 at 6.25 MHz, and it handles each API call on the
+host computer straight away, without charging the 6502 any time for it.
 
 | Program | Hardware (s) | Emulator (s) | Hardware is slower by |
 | --- | ---: | ---: | ---: |
-| `man.neo` | 3.03 | 2.12 | 43% |
-| `manc.neo` | 7.38 | 5.47 | 35% |
-| `manfo.neo` | 0.53 | 0.42 | 26% |
-| `mancfo.neo` | 0.96 | 0.79 | 22% |
-| `manf.neo` | 1.53 | 1.31 | 17% |
-| `m2bitmap.bsc` | 9.54 | 8.70 | 10% |
-| `m2print.bsc` | 9.28 | 8.46 | 10% |
-| `mancf.neo` | 22.51 | 21.23 | 6% |
+| `manfo.neo` | 0.53 | 0.48 | 10% |
+| `mancfo.neo` | 0.96 | 0.87 | 10% |
+| `manf.neo` | 1.53 | 1.44 | 6% |
+| `m2bitmap.bsc` | 9.54 | 9.40 | 1% |
+| `m2print.bsc` | 9.28 | 9.16 | 1% |
+| `mancf.neo` | 22.51 | 22.41 | 0.4% |
+| `manc.neo` | 7.38 | 7.40 | -0.3% |
+| `man.neo` | 3.03 | 3.05 | -0.7% |
 
-- `man` and `manc` do their maths in 6502 code and use the API only for the
-  screen, and they have the largest gaps. So the difference isn't only in the
-  API calls.
-- The gap for 6502 code depends on the code. `mancf` and the BASIC programs
-  also spend most of their time on the 6502, but slow by only 6% to 10%.
-- One known cause: the emulator charges a taken branch the same as one not
-  taken (`Branch` in `core/emulator/processor/6502.def`), while a 65C02 takes
-  an extra cycle. It doesn't charge for crossing a page either. This would
-  affect code that spends its time in short loops, as the fixed-point multiply
-  and divide do, more than other code. How much of the gap it explains hasn't
-  been measured.
-- For the programs that do their maths through the API, the extra time works
-  out to about 3.5 µs a call for `manfo` and `mancfo`, and 4.6 µs for `manf`,
-  if it is all put down to the calls.
+- The emulator works in frames of 1/60 s, so any of its times can be out by
+  about 0.02 s. The gaps for `man` and `manc` are no bigger than that.
+- For programs that spend their time in 6502 code, the emulator is a good
+  guide to the hardware. `man` and `manc` use the API only for the screen, and
+  `mancf` spends most of its time on cc65's software stack.
+- The programs that make the most of the Math API have the largest gaps. The
+  extra time works out to roughly 1.5 to 2 µs a call for `manfo`, `mancfo` and
+  `manf`, if it is all put down to the calls.
 
 ## Notes
 
